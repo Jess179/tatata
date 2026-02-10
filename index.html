@@ -99,11 +99,9 @@
         }
 
         .buttons-container {
-            display: flex;
-            gap: 20px;
-            justify-content: center;
             position: relative;
-            min-height: 60px;
+            min-height: 200px;
+            width: 100%;
         }
 
         .yes-btn, .no-btn {
@@ -113,13 +111,15 @@
             border: none;
             border-radius: 50px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.3s;
         }
 
         .yes-btn {
             background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
             color: white;
             box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4);
+            position: relative;
+            z-index: 10;
         }
 
         .yes-btn:hover {
@@ -132,8 +132,8 @@
             color: white;
             box-shadow: 0 5px 15px rgba(238, 9, 121, 0.4);
             position: absolute;
-            left: 60%;
-            transition: all 0.1s ease-out;
+            transition: all 0.3s ease-out;
+            z-index: 5;
         }
 
         .modal {
@@ -220,27 +220,48 @@
     </div>
 
     <script>
+        let currentPosition = 0;
+        
+        // Different positions for the NO button (top, middle, bottom, left, right)
+        const positions = [
+            { top: '0px', left: '50%', transform: 'translateX(-50%)' },      // top center
+            { top: '50%', left: '0px', transform: 'translateY(-50%)' },      // middle left
+            { top: '50%', left: 'auto', right: '0px', transform: 'translateY(-50%)' },  // middle right
+            { top: 'auto', bottom: '0px', left: '50%', transform: 'translateX(-50%)' }, // bottom center
+            { top: '20%', left: '10%', transform: 'none' },                  // top left
+            { top: '20%', left: 'auto', right: '10%', transform: 'none' },   // top right
+            { top: 'auto', bottom: '20%', left: '10%', transform: 'none' },  // bottom left
+            { top: 'auto', bottom: '20%', left: 'auto', right: '10%', transform: 'none' }  // bottom right
+        ];
+
         function openInvitation() {
             document.getElementById('launchSection').classList.add('hidden');
             document.getElementById('questionSection').classList.remove('hidden');
+            
+            // Position NO button initially at middle right
+            const noBtn = document.getElementById('noBtn');
+            applyPosition(noBtn, positions[2]);
+        }
+
+        function applyPosition(element, position) {
+            element.style.top = position.top || 'auto';
+            element.style.bottom = position.bottom || 'auto';
+            element.style.left = position.left || 'auto';
+            element.style.right = position.right || 'auto';
+            element.style.transform = position.transform || 'none';
         }
 
         function moveNoButton() {
             const noBtn = document.getElementById('noBtn');
-            const container = document.querySelector('.buttons-container');
-            const containerRect = container.getBoundingClientRect();
             
-            const maxX = containerRect.width - noBtn.offsetWidth;
-            const maxY = containerRect.height - noBtn.offsetHeight;
+            // Get next position (cycle through all positions)
+            currentPosition = (currentPosition + 1) % positions.length;
             
-            const randomX = Math.random() * maxX;
-            const randomY = Math.random() * maxY;
-            
-            noBtn.style.left = randomX + 'px';
-            noBtn.style.top = randomY + 'px';
+            applyPosition(noBtn, positions[currentPosition]);
         }
 
         function tryClickNo() {
+            // Move the button even on click attempt
             moveNoButton();
             return false;
         }
